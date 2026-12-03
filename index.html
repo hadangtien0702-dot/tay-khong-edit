@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tay Không Edit · bản thử</title>
+<style>
+  :root {
+    --nen: #0e0f12;
+    --the: #17191e;
+    --the-2: #1e2127;
+    --vien: #2c3038;
+    --chu: #ecedf0;
+    --chu-phu: #a9aeb9;
+    --cam: #ff7a33;
+    --chu-tren-cam: #1c0d03;
+    --do: #ff5c61;
+    --xanh: #3ecf8e;
+    --lam: #4da3ff;
+    --bo: 14px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--nen); color: var(--chu);
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .khung { max-width: 1680px; margin: 0 auto; padding: 14px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+
+  header { display: flex; align-items: center; gap: 14px; }
+  h1 { font-size: 16px; font-weight: 650; margin: 0; letter-spacing: -0.01em; }
+  h1 span { color: var(--chu-phu); font-weight: 500; }
+  .trang-thai { margin-left: auto; display: flex; align-items: center; gap: 10px; color: var(--chu-phu); font-size: 13px; }
+  .den { width: 9px; height: 9px; border-radius: 50%; background: var(--chu-phu); flex: none; }
+  .den[data-mau="xanh"] { background: var(--xanh); }
+  .den[data-mau="cam"] { background: var(--cam); }
+  .den[data-mau="do"] { background: var(--do); }
+  .so-do { font-variant-numeric: tabular-nums; }
+
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 12px 16px; align-items: start; }
+  main.cam-to { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  main > .tl, main > .bang, main > .duoi { grid-column: 1 / -1; }
+
+  .man { position: relative; background: #000; border-radius: var(--bo); overflow: hidden; aspect-ratio: 16 / 9; border: 1px solid var(--vien); }
+  .man video { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .man.keo-vao { outline: 2px dashed var(--cam); outline-offset: -8px; }
+
+  .bao {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    display: flex; align-items: center; gap: 12px; padding: 14px 22px; border-radius: 999px;
+    background: rgba(14, 15, 18, 0.86); border: 1px solid var(--vien); color: var(--chu);
+    font-size: 20px; font-weight: 600; pointer-events: none; opacity: 0; transition: opacity 0.18s;
+    white-space: nowrap;
+  }
+  .bao.hien { opacity: 1; }
+  .bao.loi { border-color: var(--do); }
+  .bao i { font-style: normal; font-size: 26px; }
+
+  button {
+    font: inherit; font-weight: 600; border-radius: 10px; padding: 9px 14px; cursor: pointer;
+    background: var(--the-2); color: var(--chu); border: 1px solid var(--vien);
+    white-space: nowrap; flex: none;
+  }
+  button:hover { border-color: #454a55; }
+  button:focus-visible, .tl-vung:focus-visible { outline: 2px solid var(--cam); outline-offset: 2px; }
+  button.chinh { background: var(--cam); color: var(--chu-tren-cam); border-color: var(--cam); font-size: 15px; padding: 11px 18px; }
+  button.chinh[disabled] { opacity: 0.55; cursor: default; }
+
+  .o-cam { position: relative; background: var(--the); border: 1px solid var(--vien); border-radius: var(--bo); overflow: hidden; aspect-ratio: var(--ti-le-cam, 16 / 9); }
+  .o-cam video, .o-cam canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+  .o-cam .cho { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 18px; text-align: center; color: var(--chu-phu); background: var(--the); }
+  .o-cam .cho[hidden] { display: none; }
+  .co-cam { position: absolute; top: 10px; right: 10px; z-index: 2; padding: 6px 10px; font-size: 12.5px; background: rgba(14, 15, 18, 0.86); }
+  .thay { position: absolute; left: 10px; bottom: 10px; padding: 7px 12px; border-radius: 9px; background: rgba(14, 15, 18, 0.86); font-weight: 600; font-size: 15px; }
+  .thay[hidden] { display: none; }
+
+  /* ---------- Timeline kieu phan mem dung phim ---------- */
+  .tl { background: #191a1e; border: 1px solid var(--vien); border-radius: var(--bo); overflow: hidden; }
+  .tl-dau { display: flex; align-items: baseline; gap: 14px; padding: 9px 12px 8px; border-bottom: 1px solid var(--vien); }
+  .tc { font: 650 21px/1 var(--mono); color: var(--lam); letter-spacing: 0.02em; }
+  .ten-seq { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .tom { margin-left: auto; color: var(--chu-phu); font: 500 12.5px/1 var(--mono); white-space: nowrap; }
+  .tl-than { display: grid; grid-template-columns: 72px minmax(0, 1fr); }
+  .tl-ten { border-right: 1px solid var(--vien); background: #202227; }
+  .tl-ten > div, .thuoc, .rah { height: var(--h); border-bottom: 1px solid #2a2c32; }
+  .tl-ten > div:last-child, .rah.a2 { border-bottom: 0; }
+  .h-thuoc, .thuoc { --h: 26px; }
+  .v2, .a2 { --h: 26px; }
+  .v1, .a1 { --h: 54px; }
+  .tl-ten .h { display: flex; align-items: center; gap: 7px; padding: 0 9px; }
+  .tl-ten .h b { font: 650 12px/1 var(--mono); padding: 4px 6px; border-radius: 4px; background: #2c2f36; color: var(--chu-phu); }
+  .tl-ten .h.chon b { background: #2f66cf; color: #fff; }
+  .tl-ten .h i { font: normal 600 10.5px/1 var(--mono); color: var(--chu-phu); }
+  .tl-vung { position: relative; cursor: pointer; touch-action: none; overflow: hidden; }
+  .thuoc { position: relative; background: #202227; }
+  .thuoc span { position: absolute; top: 0; bottom: 0; border-left: 1px solid #50545e; padding: 6px 0 0 5px; font: 500 11px/1 var(--mono); color: var(--chu-phu); white-space: nowrap; }
+  .rah { position: relative; }
+  .rah.v1, .rah.v2 { background: #1e2025; }
+  .rah.a1, .rah.a2 { background: #1a1c20; }
+  #lop-a1 { position: absolute; inset: 0; }
+  #song { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .clip { position: absolute; top: 3px; bottom: 3px; border-radius: 4px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.22); }
+  .clip.v { background: #3b4da6 left center / auto 100% no-repeat; }
+  .clip.a { background: #1b644a; }
+  .clip span { position: absolute; left: 0; right: 0; top: 0; padding: 2px 6px 3px; font: 600 11px/1.25 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .clip.v span { background: rgba(24, 32, 84, 0.86); }
+  .clip.a span { background: rgba(10, 48, 34, 0.86); }
+  .clip.duoi-dau { border-color: #fff; box-shadow: inset 0 0 0 1px #fff; }
+  .dau-phat { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--lam); z-index: 3; pointer-events: none; }
+  .dau-phat::before { content: ""; position: absolute; top: 0; left: 50%; width: 13px; height: 15px; margin-left: -6.5px; background: var(--lam); clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%); }
+
+  /* ---------- Bang dong tac ---------- */
+  .bang { background: var(--the); border: 1px solid var(--vien); border-radius: var(--bo); padding: 6px; margin: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2px; }
+  .bang li { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 9px; overflow: hidden; }
+  .bang li::before { content: ""; position: absolute; inset: 0; background: var(--cam); opacity: 0.2; transform-origin: left; transform: scaleX(var(--p, 0)); }
+  .bang li.dang { background: var(--the-2); }
+  .bang li.no::before { opacity: 0.45; }
+  .bang li > * { position: relative; }
+  .bang .hinh { font-size: 23px; line-height: 1; text-align: center; }
+  .bang b { display: block; font-weight: 650; }
+  .bang em { display: block; font-style: normal; color: var(--chu-phu); font-size: 12.5px; }
+  kbd { font: 600 12px/1 var(--mono); color: var(--chu-phu); border: 1px solid var(--vien); border-radius: 6px; padding: 5px 7px; background: var(--nen); white-space: nowrap; }
+
+  .duoi { display: flex; align-items: center; gap: 12px; color: var(--chu-phu); font-size: 13px; }
+
+  @media (max-width: 860px) { main, main.cam-to { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="khung">
+  <header>
+    <h1>Tay Không Edit <span>· bản thử</span></h1>
+    <div class="trang-thai" aria-live="polite">
+      <span class="so-do" id="so-do"></span>
+      <span class="den" id="den"></span>
+      <span id="chu-trang-thai">Đang tải bộ nhận diện bàn tay…</span>
+    </div>
+  </header>
+
+  <main id="khung-chinh">
+    <div class="man" id="man">
+      <video id="phim" src="mau.mp4" preload="auto" playsinline></video>
+      <div class="bao" id="bao"><i id="bao-hinh"></i><span id="bao-chu"></span></div>
+    </div>
+
+    <div class="o-cam">
+      <video id="cam" playsinline muted></video>
+      <canvas id="ve"></canvas>
+      <button class="co-cam" id="co-cam">Thu nhỏ camera</button>
+      <div class="cho" id="cho">
+        <button class="chinh" id="bat-cam">Bật camera</button>
+        <span>Giơ một bàn tay trước camera, cách màn hình khoảng một cánh tay.</span>
+      </div>
+      <div class="thay" id="thay" hidden></div>
+    </div>
+
+    <section class="tl" aria-label="Dòng thời gian">
+      <div class="tl-dau">
+        <span class="tc" id="gio">00:00:00:00</span>
+        <span class="ten-seq" id="ten-seq">Sequence 01</span>
+        <span class="tom" id="tom"></span>
+      </div>
+      <div class="tl-than">
+        <div class="tl-ten" aria-hidden="true">
+          <div class="h-thuoc"></div>
+          <div class="h v2"><b>V2</b></div>
+          <div class="h v1 chon"><b>V1</b><i>hình</i></div>
+          <div class="h a1 chon"><b>A1</b><i>tiếng</i></div>
+          <div class="h a2"><b>A2</b></div>
+        </div>
+        <div class="tl-vung" id="thanh" tabindex="0" role="slider" aria-label="Đầu phát trên dòng thời gian" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="thuoc" id="thuoc"></div>
+          <div class="rah v2"></div>
+          <div class="rah v1" id="rah-v1"></div>
+          <div class="rah a1"><div id="lop-a1"></div><canvas id="song"></canvas></div>
+          <div class="rah a2"></div>
+          <div class="dau-phat" id="dau-phat"></div>
+        </div>
+      </div>
+    </section>
+
+    <ul class="bang" id="bang">
+      <li data-pose="phat"><span class="hinh">✊</span><span><b>Phát hoặc dừng</b><em>Nắm tay lại, giữ một nhịp</em></span><kbd>Space</kbd></li>
+      <li data-pose="re"><span class="hinh">☝️</span><span><b>Rê nhanh cả timeline</b><em>Giơ một ngón trỏ, chỉ sang trái phải</em></span><kbd>Chuột</kbd></li>
+      <li data-pose="tua"><span class="hinh">👌</span><span><b>Tua từng chút</b><em>Chụm ngón cái với ngón trỏ rồi kéo ngang</em></span><kbd>← →</kbd></li>
+      <li data-pose="cat"><span class="hinh">✌️</span><span><b>Cắt tại đầu phát</b><em>Giơ hai ngón như cái kéo</em></span><kbd>C</kbd></li>
+      <li data-pose="bo"><span class="hinh">👎</span><span><b>Bỏ clip dưới đầu phát</b><em>Ngón cái chỉ xuống, clip sau tự dồn lên</em></span><kbd>X</kbd></li>
+      <li data-pose="lai"><span class="hinh">👍</span><span><b>Lấy lại một bước</b><em>Ngón cái chỉ lên</em></span><kbd>Z</kbd></li>
+      <li data-pose="nghi"><span class="hinh">✋</span><span><b>Nghỉ</b><em>Xoè tay thì không làm gì</em></span><span></span></li>
+    </ul>
+
+    <div class="duoi">
+      <button id="chon">Chọn video khác</button>
+      <input type="file" id="tep" accept="video/*" hidden>
+      <span>Hoặc kéo một video thả vào khung hình. Video chỉ mở trên máy anh, không gửi đi đâu.</span>
+    </div>
+  </main>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
