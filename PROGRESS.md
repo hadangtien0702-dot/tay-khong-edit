@@ -1,5 +1,28 @@
 # Tay Không Edit: nhật ký
 
+## 03/12/2026 14:15 · Đưa lên GitHub, có link công khai bấm là chạy
+
+**Bối cảnh.** Anh: "up lên git a gửi link đi được ko e". Em đẩy lên ở chế độ riêng tư trước, rồi hỏi anh; anh chọn
+"Công khai, bấm là chạy" (giữ cả `PROGRESS.md` và `kiem.js` trong bản công khai).
+
+**Đã làm gì.**
+- Thư mục này thành một repo git riêng (trước đó chưa nằm trong repo nào). Repo: `github.com/hadangtien0702-dot/tay-khong-edit`,
+  CÔNG KHAI. Trang chạy được: `https://hadangtien0702-dot.github.io/tay-khong-edit/` (GitHub Pages, lấy từ nhánh `main`).
+- Commit ghi bằng địa chỉ thư ẩn của GitHub (`...@users.noreply.github.com`, đặt riêng cho repo này) để email thật của anh
+  không hiện trong lịch sử công khai.
+- Thêm `README.md` cho người nhận link (link chạy, bảng 7 động tác, cách chạy trên máy) và `.gitignore`.
+
+**☠️ Từ nay đẩy lên `main` = đổi luôn trang công khai** sau khoảng 40 giây. Thử xong trên máy rồi mới đẩy.
+
+**Kiểm chứng (đo trên link công khai, không đo trên máy).**
+- 4 file `index.html`, `app.js`, `kiem.js`, `mau.mp4`: md5 trên web khớp bản trong git 4/4.
+- Xin một khúc video giữa file: trả 206, `content-range: bytes 1000000-1000099/20834899` → tua được (trang báo tua tới 60,00 / 60,00).
+- Mở repo khi không đăng nhập: 200.
+- `kiem.js` chạy ngay trên trang công khai: 49/49 mục đạt; bộ nhận diện tải được, kiểu GPU; khung không có tay trung vị 26,7 ms.
+
+**CHƯA kiểm được.** Camera trên link công khai (khung trình duyệt của app Claude chặn camera): anh mở link bằng Chrome,
+bấm "Bật camera" một lần là biết. Chưa thử trên điện thoại và trên Safari.
+
 ## 03/12/2026 13:26 · Thêm động tác một ngón ☝️ rê timeline
 
 **Bối cảnh.** Anh: "a mún thêm thao tác 1 ngón rê timeline". Em hiểu: giơ một ngón trỏ, đưa tay trái phải thì đầu phát
